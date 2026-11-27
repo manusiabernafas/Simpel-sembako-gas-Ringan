@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Toko Sembako Berkah — Katalog & CRUD Stok</title>
+  <style>
+    :root {
+      --bg-page: #F7F6F2;
+      --surface: #FFFFFF;
+      --green-main: #1E6F50;
+      --green-dark: #15523B;
+      --green-soft: #E8F5EF;
+      --amber-main: #D97706;
+      --amber-soft: #FEF3C7;
+      --red-alert: #DC2626;
+      --red-soft: #FEE2E2;
+      --text-dark: #1F2937;
+      --text-muted: #6B7280;
+      --border: #E5E7EB;
+      --radius-lg: 16px;
+      --radius-md: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-dark);
+      line-height: 1.45;
+      padding-bottom: 84px;
+    }
+
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 0 14px;
+    }
+
+    /* Header Ringan & Sticky */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 0;
+      margin-bottom: 16px;
+    }
+
+    .nav-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--green-main);
+      color: #FFF;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+    }
+
+    .brand-text h1 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-dark);
+      line-height: 1.1;
+    }
+
+    .brand-text span {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    /* Tab Navigasi Mode */
+    .tabs {
+      display: flex;
+      background: var(--bg-page);
+      padding: 3px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--green-main);
+      color: #FFFFFF;
+    }
+
+    /* Banner Info Toko */
+    .store-banner {
+      background: linear-gradient(125deg, var(--green-main) 0%, var(--green-dark) 100%);
+      color: #FFFFFF;
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .store-banner h2 {
+      font-size: clamp(1.2rem, 3vw, 1.6rem);
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .store-banner p {
+      font-size: 0.86rem;
+      opacity: 0.9;
+    }
+
+    .price-mode-toggle {
+      background: rgba(255, 255, 255, 0.16);
+      padding: 6px 12px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Toolbar Filter & Cari */
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .cat-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .cat-pill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-dark);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .cat-pill.active {
+      background: var(--amber-main);
+      border-color: var(--amber-main);
+      color: #FFFFFF;
+    }
+
+    .search-box {
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      font-size: 0.85rem;
+      min-width: 220px;
+      outline: none;
+    }
+
+    .search-box:focus {
+      border-color: var(--green-main);
+    }
+
+    /* Grid Produk Sembako */
+    .grid-produk {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 12px;
+    }
+
+    .item-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 6px;
+    }
+
+    .tag-kat {
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: var(--green-soft);
+      color: var(--green-main);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .tag-stok {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .stok-aman { background: #F3F4F6; color: #374151; }
+    .stok-tipis { background: var(--amber-soft); color: #B45309; }
+    .stok-habis { background: var(--red-soft); color: var(--red-alert); }
+
+    .item-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .item-unit {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .price-box {
+      background: var(--bg-page);
+      padding: 8px 10px;
+      border-radius: var(--radius-md);
+      margin-bottom: 10px;
+    }
+
+    .price-ecer {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--green-main);
+    }
+
+    .price-grosir {
+      font-size: 0.76rem;
+      color: var(--amber-main);
+      font-weight: 700;
+    }
+
+    .btn-add-cart {
+      width: 100%;
+      background: var(--green-main);
+      color: #FFF;
+      border: none;
+      padding: 9px;
+      border-radius: var(--radius-md);
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .btn-add-cart:hover { background: var(--green-dark); }
+    .btn-add-cart:disabled {
+      background: #D1D5DB;
+      color: #6B7280;
+      cursor: not-allowed;
+    }
+
+    /* Floating Cart Bar (Keranjang Belanja Cepat) */
+    .cart-bar {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 680px;
+      background: var(--text-dark);
+      color: #FFF;
+      padding: 12px 18px;
+      border-radius: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      z-index: 40;
+    }
+
+    .cart-info {
+      font-size: 0.85rem;
+    }
+
+    .cart-info strong {
+      font-size: 1rem;
+      color: #FCD34D;
+    }
+
+    .cart-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-wa {
+      background: #25D366;
+      color: #064E3B;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .btn-clear-cart {
+      background: rgba(255,255,255,0.15);
+      color: #FFF;
+      border: none;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    /* VIEW ADMIN CRUD */
+    .hidden { display: none !important; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .kpi-card span {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .kpi-card strong {
+      display: block;
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .crud-grid {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+    }
+
+    .box-title {
+      font-size: 1rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .fg { margin-bottom: 10px; }
+    .fg label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .fc {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-family: inherit;
+      background: var(--bg-page);
+    }
+
+    .fc:focus {
+      outline: none;
+      background: #FFF;
+      border-color: var(--green-main);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--green-main);
+      color: #FFF;
+      border: none;
+      padding: 10px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      background: #F3F4F6;
+      color: var(--text-dark);
+      border: none;
+      padding: 8px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    /* List Stok Admin */
+    .admin-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .admin-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      flex-wrap: wrap;
+    }
+
+    .admin-row.low-stock {
+      border-color: #FCA5A5;
+      background: #FEF2F2;
+    }
+
+    .admin-meta h4 {
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .admin-meta p {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .stock-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-page);
+      padding: 3px 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .step-btn {
+      width: 24px;
+      height: 24px;
+      border: none;
+      border-radius: 6px;
+      background: var(--surface);
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    }
+
+    .row-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn-xs {
+      border: none;
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-edit { background: var(--amber-soft); color: #92400E; }
+    .btn-del { background: var(--red-soft); color: var(--red-alert); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 68px;
+      right: 16px;
+      background: var(--text-dark);
+      color: #FFF;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 50;
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 768px) {
+      .crud-grid { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: 1fr; }
+      .search-box { width: 100%; }
+      .grid-produk { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav-bar">
+      <div class="brand">
+        <div class="brand-badge">SB</div>
+        <div class="brand-text">
+          <h1>Sembako Berkah</h1>
+          <span>Eceran &amp; Grosir Harian</span>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" id="btnTabKatalog" onclick="gantiTab('katalog')">Etalase Toko</button>
+        <button class="tab-btn" id="btnTabAdmin" onclick="gantiTab('admin')">Kelola Stok (CRUD)</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    
+    <!-- TAB 1: ETALASE TOKO & KASIR WA -->
+    <div id="tabKatalog">
+      <section class="store-banner">
+        <div>
+          <h2>Belanja Sembako Hemat &amp; Lengkap</h2>
+          <p>Pilih barang kebutuhan pokok, cek harga ecer/grosir, lalu kirim daftar belanja langsung ke WhatsApp.</p>
+        </div>
+        <div class="price-mode-toggle">
+          <input type="checkbox" id="modeGrosir" onchange="renderKatalog()">
+          <label for="modeGrosir" style="cursor:pointer; font-weight:700;">Gunakan Harga Grosir</label>
+        </div>
+      </section>
+
+      <div class="toolbar">
+        <div class="cat-scroll" id="catList">
+          <button class="cat-pill active" onclick="pilihKategori('Semua', this)">Semua</button>
+          <button class="cat-pill" onclick="pilihKategori('Beras', this)">Beras</button>
+          <button class="cat-pill" onclick="pilihKategori('Minyak', this)">Minyak</button>
+          <button class="cat-pill" onclick="pilihKategori('Gula', this)">Gula</button>
+          <button class="cat-pill" onclick="pilihKategori('Telur', this)">Telur</button>
+          <button class="cat-pill" onclick="pilihKategori('Mie Instan', this)">Mie Instan</button>
+          <button class="cat-pill" onclick="pilihKategori('Gas & Galon', this)">Gas &amp; Galon</button>
+          <button class="cat-pill" onclick="pilihKategori('Bumbu', this)">Bumbu</button>
+          <button class="cat-pill" onclick="pilihKategori('Kebersihan', this)">Kebersihan</button>
+        </div>
+        <input type="text" class="search-box" id="cariInput" placeholder="Cari beras, minyak, telur..." oninput="renderKatalog()">
+      </div>
+
+      <div id="loader" style="text-align:center; padding:24px; color:var(--text-muted); font-size:0.88rem;">
+        Memuat data stok sembako...
+      </div>
+
+      <div class="grid-produk" id="gridProduk"></div>
+    </div>
+
+    <!-- TAB 2: KELOLA STOK (CRUD) -->
+    <div id="tabAdmin" class="hidden">
+      
+      <!-- Ringkasan Stok -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span>Total Jenis Sembako</span>
+          <strong id="kpiJenis">0 Item</strong>
+        </div>
+        <div class="kpi-card">
+          <span>Estimasi Nilai Stok (Ecer)</span>
+          <strong id="kpiNilai" style="color:var(--green-main);">Rp 0</strong>
+        </div>
+        <div class="kpi-card">
+          <span>Perlu Kulakan (Stok Tipis)</span>
+          <strong id="kpiTipis" style="color:var(--red-alert);">0 Item</strong>
+        </div>
+      </div>
+
+      <div class="crud-grid">
+        <!-- Form Input / Edit -->
+        <div class="box">
+          <div class="box-title" id="formHeader">Tambah Barang Sembako</div>
+          <form id="sembakoForm" onsubmit="simpanData(event)">
+            <input type="hidden" id="itemId">
+
+            <div class="fg">
+              <label for="itemNama">Nama Barang</label>
+              <input type="text" id="itemNama" class="fc" placeholder="Contoh: Beras Pandan Wangi 5kg" required>
+            </div>
+
+            <div class="row-2">
+              <div class="fg">
+                <label for="itemKategori">Kategori</label>
+                <select id="itemKategori" class="fc">
+                  <option value="Beras">Beras</option>
+                  <option value="Minyak">Minyak</option>
+                  <option value="Gula">Gula</option>
+                  <option value="Telur">Telur</option>
+                  <option value="Mie Instan">Mie Instan</option>
+                  <option value="Gas & Galon">Gas &amp; Galon</option>
+                  <option value="Bumbu">Bumbu</option>
+                  <option value="Kebersihan">Kebersihan</option>
+                </select>
+              </div>
+              <div class="fg">
+                <label for="itemSatuan">Satuan Jual</label>
+                <input type="text" id="itemSatuan" class="fc" placeholder="Kg / Dus / Karung" required>
+              </div>
+            </div>
+
+            <div class="row-2">
+              <div class="fg">
+                <label for="itemEcer">Harga Ecer (Rp)</label>
+                <input type="number" id="itemEcer" class="fc" min="0" placeholder="18000" required>
+              </div>
+              <div class="fg">
+                <label for="itemGrosir">Harga Grosir (Rp)</label>
+                <input type="number" id="itemGrosir" class="fc" min="0" placeholder="17000" required>
+              </div>
+            </div>
+
+            <div class="row-2">
+              <div class="fg">
+                <label for="itemStok">Jumlah Stok</label>
+                <input type="number" id="itemStok" class="fc" min="0" placeholder="25" required>
+              </div>
+              <div class="fg">
+                <label for="itemMinStok">Batas Min. Stok</label>
+                <input type="number" id="itemMinStok" class="fc" min="1" value="10" required>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-primary" id="btnSave">Simpan Barang</button>
+            <button type="button" class="btn-secondary hidden" id="btnCancel" onclick="batalEdit()">Batal Edit</button>
+          </form>
+        </div>
+
+        <!-- Daftar Inventaris Sembako -->
+        <div class="box">
+          <div class="box-title">Daftar Stok Gudang &amp; Toko</div>
+          <div class="admin-list" id="adminList"></div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Keranjang Belanja Melayang -->
+  <div class="cart-bar hidden" id="cartBar">
+    <div class="cart-info">
+      <span id="cartCount">0 barang</span> &bull; Total: <strong id="cartTotal">Rp 0</strong>
+    </div>
+    <div class="cart-actions">
+      <button type="button" class="btn-clear-cart" onclick="kosongkanKeranjang()">Reset</button>
+      <button type="button" class="btn-wa" onclick="checkoutWA()">Pesan via WA &rarr;</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Berhasil!</div>
+
+  <script>
+    // Ganti dengan nomor WhatsApp Toko Sembako Anda (format 628xxx)
+    const NO_WA_TOKO = '6281234567890';
+
+    let daftarSembako = [];
+    let keranjang = {}; // { id: qty }
+    let kategoriAktif = 'Semua';
+    const isGAS = typeof google !== 'undefined' && google.script && google.script.run;
+
+    const sampleLocal = [
+      { id: 'SMB-101', nama: 'Beras Ramos Setra 5 Kg', kategori: 'Beras', satuan: 'Karung 5kg', hargaEcer: 74000, hargaGrosir: 71500, stok: 28, minStok: 10 },
+      { id: 'SMB-102', nama: 'Minyak Goreng Kita 1 Liter', kategori: 'Minyak', satuan: 'Pouch 1L', hargaEcer: 17000, hargaGrosir: 16200, stok: 45, minStok: 15 },
+      { id: 'SMB-103', nama: 'Gula Pasir Putih 1 Kg', kategori: 'Gula', satuan: 'Bungkus 1kg', hargaEcer: 18000, hargaGrosir: 17200, stok: 32, minStok: 10 },
+      { id: 'SMB-104', nama: 'Telur Ayam Negeri', kategori: 'Telur', satuan: 'Kg', hargaEcer: 28500, hargaGrosir: 27000, stok: 14, minStok: 15 },
+      { id: 'SMB-105', nama: 'Indomie Goreng Original (1 Dus)', kategori: 'Mie Instan', satuan: 'Dus (40 pcs)', hargaEcer: 116000, hargaGrosir: 113000, stok: 18, minStok: 5 },
+      { id: 'SMB-106', nama: 'Gas LPG 3 Kg (Isi Ulang)', kategori: 'Gas & Galon', satuan: 'Tabung', hargaEcer: 21000, hargaGrosir: 20000, stok: 8, minStok: 10 }
+    ];
+
+    window.onload = function() {
+      muatData();
+    };
+
+    function notif(pesan) {
+      const el = document.getElementById('toast');
+      el.innerText = pesan;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    function rp(n) {
+      return 'Rp ' + Number(n).toLocaleString('id-ID');
+    }
+
+    function gantiTab(tab) {
+      const isKatalog = tab === 'katalog';
+      document.getElementById('tabKatalog').classList.toggle('active', isKatalog);
+      document.getElementById('btnTabKatalog').classList.toggle('active', isKatalog);
+      document.getElementById('tabAdmin').classList.toggle('active', !isKatalog);
+      document.getElementById('btnTabAdmin').classList.toggle('active', !isKatalog);
+      updateCartBar();
+    }
+
+    function pilihKategori(kat, btn) {
+      kategoriAktif = kat;
+      document.querySelectorAll('.cat-pill').forEach(el => el.classList.remove('active'));
+      btn.classList.add('active');
+      renderKatalog();
+    }
+
+    // READ
+    function muatData() {
+      if (isGAS) {
+        google.script.run
+          .withSuccessHandler(function(data) {
+            daftarSembako = data || [];
+            document.getElementById('loader').classList.add('hidden');
+            renderSemua();
+          })
+          .withFailureHandler(function(err) {
+            document.getElementById('loader').innerText = 'Gagal memuat: ' + err.message;
+          })
+          .getSembako();
+      } else {
+        const cache = localStorage.getItem('sembako_crud_demo');
+        daftarSembako = cache ? JSON.parse(cache) : sampleLocal;
+        document.getElementById('loader').classList.add('hidden');
+        renderSemua();
+      }
+    }
+
+    function renderSemua() {
+      renderKatalog();
+      renderAdmin();
+      updateCartBar();
+    }
+
+    // RENDER ETALASE TOKO
+    function renderKatalog() {
+      const grid = document.getElementById('gridProduk');
+      const q = document.getElementById('cariInput').value.toLowerCase();
+      const pakaiGrosir = document.getElementById('modeGrosir').checked;
+
+      const hasil = daftarSembako.filter(item => {
+        const cocokKat = kategoriAktif === 'Semua' || item.kategori === kategoriAktif;
+        const cocokCari = item.nama.toLowerCase().includes(q) || item.kategori.toLowerCase().includes(q);
+        return cocokKat && cocokCari;
+      });
+
+      if (hasil.length === 0) {
+        grid.innerHTML = '<p style="grid-column:1/-1; text-align:center; padding:24px; color:var(--text-muted);">Barang tidak ditemukan.</p>';
+        return;
+      }
+
+      grid.innerHTML = hasil.map(item => {
+        let statusClass = 'stok-aman';
+        let statusText = 'Stok: ' + item.stok;
+        if (item.stok <= 0) {
+          statusClass = 'stok-habis';
+          statusText = 'Habis';
+        } else if (item.stok <= item.minStok) {
+          statusClass = 'stok-tipis';
+          statusText = 'Sisa ' + item.stok;
+        }
+
+        const hargaUtama = pakaiGrosir ? item.hargaGrosir : item.hargaEcer;
+        const labelHarga = pakaiGrosir ? 'Harga Grosir' : 'Harga Ecer';
+        const qtyDiKeranjang = keranjang[item.id] || 0;
+
+        return `
+          <article class="item-card">
+            <div>
+              <div class="item-header">
+                <span class="tag-kat">${esc(item.kategori)}</span>
+                <span class="tag-stok ${statusClass}">${statusText}</span>
+              </div>
+              <h3 class="item-title">${esc(item.nama)}</h3>
+              <div class="item-unit">Satuan: ${esc(item.satuan)}</div>
+            </div>
+            <div>
+              <div class="price-box">
+                <div style="font-size:0.7rem; color:var(--text-muted);">${labelHarga}</div>
+                <div class="price-ecer">${rp(hargaUtama)}</div>
+                <div class="price-grosir">Grosir: ${rp(item.hargaGrosir)}</div>
+              </div>
+              <button type="button" class="btn-add-cart"
+                ${item.stok <= 0 ? 'disabled' : ''}
+                onclick="tambahKeranjang('${item.id}')">
+                ${item.stok <= 0 ? 'Stok Habis' : (qtyDiKeranjang > 0 ? '+ Tambah Lagi (' + qtyDiKeranjang + ')' : '+ Masuk Keranjang')}
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // KERANJANG & CHECKOUT WA
+    function tambahKeranjang(id) {
+      const item = daftarSembako.find(x => x.id === id);
+      if (!item || item.stok <= 0) return;
+
+      const skrg = keranjang[id] || 0;
+      if (skrg + 1 > item.stok) {
+        notif('Melebihi stok tersedia (' + item.stok + ')');
+        return;
+      }
+      keranjang[id] = skrg + 1;
+      renderKatalog();
+      updateCartBar();
+    }
+
+    function kosongkanKeranjang() {
+      keranjang = {};
+      renderKatalog();
+      updateCartBar();
+    }
+
+    function updateCartBar() {
+      const bar = document.getElementById('cartBar');
+      const isKatalogAktif = !document.getElementById('tabKatalog').classList.contains('hidden');
+      const pakaiGrosir = document.getElementById('modeGrosir').checked;
+
+      let totalQty = 0;
+      let totalRp = 0;
+
+      Object.keys(keranjang).forEach(id => {
+        const item = daftarSembako.find(x => x.id === id);
+        if (item && keranjang[id] > 0) {
+          const harga = pakaiGrosir ? item.hargaGrosir : item.hargaEcer;
+          totalQty += keranjang[id];
+          totalRp += harga * keranjang[id];
+        }
+      });
+
+      if (totalQty > 0 && isKatalogAktif) {
+        bar.classList.remove('hidden');
+        document.getElementById('cartCount').innerText = totalQty + ' item dipilih';
+        document.getElementById('cartTotal').innerText = rp(totalRp);
+      } else {
+        bar.classList.add('hidden');
+      }
+    }
+
+    function checkoutWA() {
+      const pakaiGrosir = document.getElementById('modeGrosir').checked;
+      let lines = ['Halo Toko Sembako Berkah, saya ingin pesan:'];
+      let total = 0;
+
+      Object.keys(keranjang).forEach((id, idx) => {
+        const item = daftarSembako.find(x => x.id === id);
+        const qty = keranjang[id];
+        if (item && qty > 0) {
+          const harga = pakaiGrosir ? item.hargaGrosir : item.hargaEcer;
+          const sub = harga * qty;
+          total += sub;
+          lines.push(`${idx + 1}. ${item.nama} (${qty} ${item.satuan}) = ${rp(sub)}`);
+        }
+      });
+
+      lines.push('');
+      lines.push(`*Total Estimasi: ${rp(total)}*`);
+      lines.push('Mohon info ketersediaan & ongkirnya. Terima kasih.');
+
+      const url = `https://wa.me/${NO_WA_TOKO}?text=${encodeURIComponent(lines.join('
+'))}`;
+      window.open(url, '_blank');
+    }
+
+    // RENDER ADMIN CRUD & KPI
+    function renderAdmin() {
+      const list = document.getElementById('adminList');
+      let totalNilai = 0;
+      let totalTipis = 0;
+
+      daftarSembako.forEach(item => {
+        totalNilai += item.hargaEcer * item.stok;
+        if (item.stok <= item.minStok) totalTipis++;
+      });
+
+      document.getElementById('kpiJenis').innerText = daftarSembako.length + ' Jenis';
+      document.getElementById('kpiNilai').innerText = rp(totalNilai);
+      document.getElementById('kpiTipis').innerText = totalTipis + ' Barang';
+
+      if (daftarSembako.length === 0) {
+        list.innerHTML = '<p style="color:var(--text-muted); font-size:0.85rem;">Belum ada data barang sembako.</p>';
+        return;
+      }
+
+      list.innerHTML = daftarSembako.map(item => {
+        const isLow = item.stok <= item.minStok;
+        return `
+          <div class="admin-row ${isLow ? 'low-stock' : ''}">
+            <div class="admin-meta">
+              <h4>${esc(item.nama)} <span style="font-weight:400; color:var(--text-muted);">(${esc(item.satuan)})</span></h4>
+              <p>${esc(item.kategori)} &bull; Ecer: <strong>${rp(item.hargaEcer)}</strong> &bull; Grosir: ${rp(item.hargaGrosir)}</p>
+            </div>
+            <div class="row-btns">
+              <div class="stock-stepper" title="Ubah stok cepat">
+                <button type="button" class="step-btn" onclick="ubahStokCepat('${item.id}', -1)">-</button>
+                <span style="font-size:0.8rem; font-weight:800; min-width:26px; text-align:center;">${item.stok}</span>
+                <button type="button" class="step-btn" onclick="ubahStokCepat('${item.id}', 1)">+</button>
+              </div>
+              <button type="button" class="btn-xs btn-edit" onclick="mulaiEdit('${item.id}')">Edit</button>
+              <button type="button" class="btn-xs btn-del" onclick="hapusItem('${item.id}')">Hapus</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // CREATE & UPDATE
+    function simpanData(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnSave');
+      btn.disabled = true;
+      btn.innerText = 'Menyimpan...';
+
+      const id = document.getElementById('itemId').value;
+      const payload = {
+        id: id,
+        nama: document.getElementById('itemNama').value,
+        kategori: document.getElementById('itemKategori').value,
+        satuan: document.getElementById('itemSatuan').value,
+        hargaEcer: Number(document.getElementById('itemEcer').value),
+        hargaGrosir: Number(document.getElementById('itemGrosir').value),
+        stok: Number(document.getElementById('itemStok').value),
+        minStok: Number(document.getElementById('itemMinStok').value)
+      };
+
+      if (isGAS) {
+        const fn = id ? 'ubahSembako' : 'tambahSembako';
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (res.data) daftarSembako = res.data;
+            renderSemua();
+            batalEdit();
+            notif(res.message);
+            btn.disabled = false;
+            btn.innerText = 'Simpan Barang';
+          })
+          .withFailureHandler(function(err) {
+            notif('Error: ' + err.message);
+            btn.disabled = false;
+            btn.innerText = 'Simpan Barang';
+          })[fn](payload);
+      } else {
+        if (id) {
+          const i = daftarSembako.findIndex(x => x.id === id);
+          if (i > -1) daftarSembako[i] = payload;
+          notif('Barang diperbarui (Lokal)');
+        } else {
+          payload.id = 'SMB-' + Math.floor(100 + Math.random() * 900);
+          daftarSembako.push(payload);
+          notif('Barang ditambahkan (Lokal)');
+        }
+        localStorage.setItem('sembako_crud_demo', JSON.stringify(daftarSembako));
+        renderSemua();
+        batalEdit();
+        btn.disabled = false;
+        btn.innerText = 'Simpan Barang';
+      }
+    }
+
+    function ubahStokCepat(id, delta) {
+      if (isGAS) {
+        notif('Memperbarui stok...');
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (res.data) daftarSembako = res.data;
+            renderSemua();
+            notif(res.message);
+          })
+          .withFailureHandler(function(err) {
+            notif('Gagal: ' + err.message);
+          })
+          .updateStokCepat(id, delta);
+      } else {
+        const item = daftarSembako.find(x => x.id === id);
+        if (item) {
+          item.stok = Math.max(0, item.stok + delta);
+          localStorage.setItem('sembako_crud_demo', JSON.stringify(daftarSembako));
+          renderSemua();
+          notif('Stok ' + item.nama + ': ' + item.stok);
+        }
+      }
+    }
+
+    function mulaiEdit(id) {
+      const item = daftarSembako.find(x => x.id === id);
+      if (!item) return;
+
+      document.getElementById('itemId').value = item.id;
+      document.getElementById('itemNama').value = item.nama;
+      document.getElementById('itemKategori').value = item.kategori;
+      document.getElementById('itemSatuan').value = item.satuan;
+      document.getElementById('itemEcer').value = item.hargaEcer;
+      document.getElementById('itemGrosir').value = item.hargaGrosir;
+      document.getElementById('itemStok').value = item.stok;
+      document.getElementById('itemMinStok').value = item.minStok;
+
+      document.getElementById('formHeader').innerText = 'Edit Barang Sembako';
+      document.getElementById('btnSave').innerText = 'Update Barang';
+      document.getElementById('btnCancel').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function batalEdit() {
+      document.getElementById('sembakoForm').reset();
+      document.getElementById('itemId').value = '';
+      document.getElementById('itemMinStok').value = 10;
+      document.getElementById('formHeader').innerText = 'Tambah Barang Sembako';
+      document.getElementById('btnSave').innerText = 'Simpan Barang';
+      document.getElementById('btnCancel').classList.add('hidden');
+    }
+
+    // DELETE
+    function hapusItem(id) {
+      if (!confirm('Hapus barang sembako ini?')) return;
+
+      if (isGAS) {
+        notif('Menghapus...');
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (res.data) daftarSembako = res.data;
+            renderSemua();
+            notif(res.message);
+          })
+          .withFailureHandler(function(err) {
+            notif('Error: ' + err.message);
+          })
+          .hapusSembako(id);
+      } else {
+        daftarSembako = daftarSembako.filter(x => x.id !== id);
+        localStorage.setItem('sembako_crud_demo', JSON.stringify(daftarSembako));
+        renderSemua();
+        notif('Barang dihapus (Lokal)');
+      }
+    }
+
+    function esc(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>
